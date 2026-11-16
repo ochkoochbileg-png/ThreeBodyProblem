@@ -1,0 +1,68 @@
+import matplotlib.pyplot as plt
+import numpy as np
+
+#Defines the unit vector pointing from P1 to P2 (form: [x,y])
+def unit_vector(P1,P2):
+    return (P2-P1)/np.linalg.norm(P2-P1)
+
+#Defines the distance between two points P1 and P2
+def p_distance(P1,P2):
+    return np.sqrt((P2[0]-P1[0])**2+(P2[1]-P1[1])**2)
+
+#New step in the Euler method
+def new_step(P1,P2,P3,m1,m2,m3,v_init,t,g=6.6743e-11):
+    #Using Newton's law of universal gravitation
+    a=g*((m2/(p_distance(P1,P2)**2))*unit_vector(P1,P2)+(m3/(p_distance(P1,P3)**2))*unit_vector(P1,P3))
+    v=v_init+a*t
+    P1=P1+v*t
+    return P1,v
+
+
+#Variables (P: initial positions (form: [x,y]), m: masses, V: initial velocity (form: [v_x,v_y]), g: gravitational constant)
+P1,P2,P3=np.array([1.0, 0.0]),np.array([-1.0, 2.0]),np.array([3.0,1.0])
+m1,m2,m3=1,1,1
+V1,V2,V3=np.array([0.5, 0.8]),np.array([0.0, 1.0]),np.array([0.1, 0.1])
+g=1.0
+n,t=500,10
+
+
+#Calculates the total energy at the given moment of the system
+def energy(P1,P2,P3,m1,m2,m3,V1,V2,V3,g=6.6743e-11):
+    #Kinetic energy
+    K=0.5*(m1*np.linalg.norm(V1)**2+m2*np.linalg.norm(V2)**2+m3*np.linalg.norm(V3)**2)
+    #Potential energy
+    U=-g*((m1*m2/p_distance(P1,P2))+(m1*m3/p_distance(P1,P3))+(m2*m3/p_distance(P2,P3)))
+    return K+U
+
+def three_body_simulation_1(P1,P2,P3,m1,m2,m3,V1,V2,V3,n=1000,t=5,g=6.6743e-11):
+    #Arrays that show how the positions and energy changes over time, declared with given initial values
+    P1s,P2s,P3s=[P1],[P2],[P3]
+    E=[energy(P1,P2,P3,m1,m2,m3,V1,V2,V3,g)]
+    #Time step, given n
+    t_delta=1/n
+    for i in range(n*t):
+        #Temp variables
+        tP1,tP2,tP3=np.copy(P1),np.copy(P2),np.copy(P3)
+        #Calculating new positions and velocities for each body
+        P1,V1=new_step(tP1,tP2,tP3,m1,m2,m3,V1,t_delta,g)
+        P2,V2=new_step(tP2,tP1,tP3,m2,m1,m3,V2,t_delta,g)
+        P3,V3=new_step(tP3,tP1,tP2,m3,m1,m2,V3,t_delta,g)
+        E.append(energy(P1,P2,P3,m1,m2,m3,V1,V2,V3,g))
+        P1s.append(P1)
+        P2s.append(P2)
+        P3s.append(P3)
+    return np.array(P1s),np.array(P2s),np.array(P3s),np.array(E)
+
+#Plotting variables for initial values
+P1p, P2p, P3p, E = three_body_simulation_1(P1, P2, P3, m1, m2, m3, V1, V2, V3, n, t, g)
+#Side-by-side both plots
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 4))
+
+#Position of the bodies over time t
+ax1.plot(P1p[:,0], P1p[:,1], label="Body 1", color="red")
+ax1.plot(P2p[:,0], P2p[:,1], label="Body 2", color="green")
+ax1.plot(P3p[:,0], P3p[:,1], label="Body 3", color="blue")
+
+#Total energy of the system over time t
+ax2.plot(np.linspace(0,t,len(E)),E,label="Total energy",color="yellow")
+plt.show()
