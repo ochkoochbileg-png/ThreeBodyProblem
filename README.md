@@ -16,6 +16,7 @@
 Planned numerical methods:
 - The project will investigate numerical integration methods for solving the equations of motion. Candidate methods include:
 - Euler's method.
+- Velocity Verlet.
 - Fourth-order Runge–Kutta (RK4).
 We will improve the methods if necessary.
 
